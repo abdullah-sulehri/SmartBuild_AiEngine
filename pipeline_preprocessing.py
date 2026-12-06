@@ -291,19 +291,44 @@ ROLLING_WINDOWS: tuple[int, ...] = (4, 12)
 TREND_TEST_FRACTION: float = 0.2
 
 # ---------------------------------------------------------------------------
-# Cost predictor feature set
+# Cost / Freight predictor feature set
 # ---------------------------------------------------------------------------
-COST_CATEGORICAL_LOW_CARD: list[str] = ["material", "truck_type", "urgency", "destination_city"]
+COST_CATEGORICAL_LOW_CARD: list[str] = ["material", "truck_type", "destination_city"]
 COST_CATEGORICAL_HIGH_CARD: list[str] = ["supplier_id"]
-COST_NUMERIC: list[str] = ["quantity", "distance_km", "base_material_price"]
-COST_TARGET: str = "landed_cost"
+COST_NUMERIC: list[str] = ["quantity", "distance_km"]
+COST_TARGET: str = "freight_cost"
 COST_TEST_FRACTION: float = 0.2
 
 # ---------------------------------------------------------------------------
 # Supplier reliability feature set
 # ---------------------------------------------------------------------------
-SUPPLIER_NUMERIC_FEATURES: list[str] = ["dispute_count", "rating"]
+SUPPLIER_NUMERIC_FEATURES: list[str] = [
+    "rating",
+    "bayesian_rating",
+    "dispute_count",
+    "review_count",
+    "delivered_orders",
+    "lost_dispute_rate",
+]
 SUPPLIER_TEST_FRACTION: float = 0.2
+
+
+def prepare_supplier_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Ensure all behavioral trust features exist with consistent train/serve derivation."""
+    out = df.copy()
+    if "review_count" not in out.columns:
+        out["review_count"] = np.where(out["rating"] > 0, 5, 0)
+    if "delivered_orders" not in out.columns:
+        out["delivered_orders"] = np.maximum(out["review_count"], 5)
+
+    out["lost_dispute_rate"] = (
+        out["dispute_count"].astype(float) / np.maximum(out["delivered_orders"].astype(float), 1.0)
+    )
+    out["bayesian_rating"] = (
+        (out["rating"].astype(float) * out["review_count"].astype(float) + 3.8 * 5.0)
+        / (out["review_count"].astype(float) + 5.0)
+    )
+    return out
 
 
 def engineer_trend_features(price_df: pd.DataFrame) -> pd.DataFrame:
@@ -459,6 +484,7 @@ def main() -> None:
     joblib.dump(cost_preprocessor, config.MODELS_DIR / "preprocessor_cost.joblib")
     logger.info("Saved %s", config.MODELS_DIR / "preprocessor_cost.joblib")
 
+    suppliers_df = prepare_supplier_features(suppliers_df)
     suppliers_df = derive_supplier_label(suppliers_df)
     suppliers_df = split_supplier_data(suppliers_df)
     suppliers_df[["supplier_id", "reliable", "split"]].to_csv(

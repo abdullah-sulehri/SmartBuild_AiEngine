@@ -39,7 +39,7 @@ SHAP_SAMPLE_SIZE: int = 500
 
 
 def train_cost_model() -> None:
-    logger.info("--- Training Landed Cost Predictor (Model 1: XGBoost) ---")
+    logger.info("--- Training Freight Cost Predictor (Model 1: XGBoost) ---")
 
     orders_df = pd.read_csv(config.LANDED_COST_CSV)
     splits_df = pd.read_csv(config.DATA_DIR / "landed_cost_split.csv")
@@ -72,7 +72,7 @@ def train_cost_model() -> None:
     rmse = float(np.sqrt(mean_squared_error(y_test, preds)))
     r2 = r2_score(y_test, preds)
     logger.info(
-        "Landed Cost Model Evaluation -> MAE: PKR %.2f | RMSE: PKR %.2f | R^2: %.4f",
+        "Freight Cost Model Evaluation -> MAE: PKR %.2f | RMSE: PKR %.2f | R^2: %.4f",
         mae, rmse, r2,
     )
 

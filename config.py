@@ -712,6 +712,30 @@ CITY_DISTANCES_FROM_LAHORE_KM: dict[str, float] = {
     "Dera Ghazi Khan": 520.0,
 }
 
+# Approximate (lat, lon) coordinates for inter-city Haversine road estimates.
+CITY_COORDINATES: dict[str, tuple[float, float]] = {
+    "Lahore": (31.5204, 74.3587),
+    "Sheikhupura": (31.7131, 73.9783),
+    "Kasur": (31.1179, 74.4408),
+    "Gujranwala": (32.1877, 74.1945),
+    "Sialkot": (32.4945, 74.5229),
+    "Faisalabad": (31.4504, 73.1350),
+    "Sargodha": (32.0740, 72.6861),
+    "Gujrat": (32.5731, 74.0750),
+    "Multan": (30.1575, 71.5249),
+    "Rawalpindi": (33.5651, 73.0169),
+    "Islamabad": (33.6844, 73.0479),
+    "Peshawar": (34.0151, 71.5249),
+    "Karachi": (24.8607, 67.0011),
+    "Hyderabad": (25.3960, 68.3578),
+    "Quetta": (30.1798, 66.9750),
+    "Sukkur": (27.7052, 68.8574),
+    "Bahawalpur": (29.3544, 71.6911),
+    "Sahiwal": (30.6682, 73.1114),
+    "Okara": (30.8081, 73.4458),
+    "Dera Ghazi Khan": (30.0489, 70.6455),
+}
+
 QUANTITY_RANGE_BY_MATERIAL: dict[str, tuple[float, float]] = {
     "Cement": (50, 2_000),
     "Steel": (1, 40),

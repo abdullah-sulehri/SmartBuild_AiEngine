@@ -353,10 +353,12 @@ def generate_landed_cost_orders(
 
         base_price = _lookup_price(price_df, material, order_dt)
         material_cost = base_price * quantity
-        freight_cost = (
+        load_mult = 1.0 + (0.20 * max(qty_frac - 0.5, 0.0))
+        base_freight = (
             config.TRUCK_BASE_FEE[truck_type]
             + config.TRUCK_PER_KM_RATE[truck_type] * distance_km
         )
+        freight_cost = max(base_freight * load_mult * float(rng.normal(1.0, 0.03)), 1500.0)
         urgency_markup = material_cost * config.URGENCY_MARKUP_FRAC[urgency]
         landed_cost = material_cost + freight_cost + urgency_markup
 
@@ -392,10 +394,17 @@ def generate_supplier_trust(rng: np.random.Generator) -> pd.DataFrame:
     quality = np.clip(quality, 0.0, 1.0)
 
     on_time_delivery_rate = np.clip(quality + rng.normal(0, 0.05, size=n), 0.0, 1.0)
-    rating = np.clip(1.0 + 4.0 * quality + rng.normal(0, 0.3, size=n), 1.0, 5.0)
+    delivered_orders = rng.integers(1, 121, size=n)
+    review_count = np.array([
+        int(rng.binomial(int(d), 0.65)) for d in delivered_orders
+    ])
+    raw_rating = np.clip(1.0 + 4.0 * quality + rng.normal(0, 0.3, size=n), 1.0, 5.0)
+    rating = np.where(review_count == 0, 0.0, raw_rating)
 
-    dispute_lambda = np.clip((1.0 - quality) * 8.0, 0.1, None)
+    dispute_lambda = np.clip((1.0 - quality) * np.maximum(delivered_orders, 5) * 0.12, 0.05, None)
     dispute_count = rng.poisson(dispute_lambda)
+    lost_dispute_rate = dispute_count / np.maximum(delivered_orders, 1)
+    bayesian_rating = (rating * review_count + 3.8 * 5.0) / (review_count + 5.0)
 
     df = pd.DataFrame(
         {
@@ -403,7 +412,11 @@ def generate_supplier_trust(rng: np.random.Generator) -> pd.DataFrame:
             "quality_latent": np.round(quality, 4),
             "on_time_delivery_rate": np.round(on_time_delivery_rate, 4),
             "rating": np.round(rating, 2),
+            "review_count": review_count,
+            "delivered_orders": delivered_orders,
             "dispute_count": dispute_count,
+            "lost_dispute_rate": np.round(lost_dispute_rate, 4),
+            "bayesian_rating": np.round(bayesian_rating, 4),
             "data_source": config.DATA_SOURCE_TAG,
         }
     )
