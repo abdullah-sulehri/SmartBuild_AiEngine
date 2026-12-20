@@ -1,0 +1,17 @@
+# Python virtual environments & bytecode
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Jupyter & macOS
+.ipynb_checkpoints/
+.DS_Store
+
+# Runtime-written live benchmarks file (keep trained *.joblib tracked in Git!)
+models/live_market_benchmarks.json

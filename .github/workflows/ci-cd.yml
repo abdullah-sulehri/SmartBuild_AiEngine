@@ -1,0 +1,119 @@
+name: SmartBuild AI Engine CI/CD (Code + Locally Retrained Models)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  # ----------------------------------------------------------------------------
+  # 1. CI: Verify Python 3.12 syntax and confirm all 3 .joblib models load cleanly
+  # ----------------------------------------------------------------------------
+  ci:
+    name: Python 3.12 & ML Model Smoke Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verify Python syntax & model loading
+        run: |
+          python -m py_compile app.py adapter.py config.py
+          python -c "import app; print('✅ Loaded models:', len(app.model_trend_dict), 'materials')"
+
+  # ----------------------------------------------------------------------------
+  # 2. Build & Push Docker image (bundles your latest .joblib models from Git!)
+  # ----------------------------------------------------------------------------
+  build-and-push:
+    name: Build & Push Docker Image
+    needs: ci
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set lowercase image name
+        id: meta
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          echo "image=${{ env.REGISTRY }}/${OWNER}/smartbuild-ai-engine" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image }}:latest
+            ${{ steps.meta.outputs.image }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ----------------------------------------------------------------------------
+  # 3. Deploy ONLY ai-engine container to AWS EC2 (skips cleanly until Phase 6)
+  # ----------------------------------------------------------------------------
+  deploy:
+    name: Deploy AI Engine to AWS EC2
+    needs: build-and-push
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check if EC2 deployment secrets are configured
+        id: check
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          if [ -z "$EC2_HOST" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "ℹ️ EC2_HOST secret is not configured yet (Phase 6). AI Engine image built & pushed to GHCR!"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Roll out updated ai-engine container on AWS EC2
+        if: steps.check.outputs.ready == 'true'
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER || 'ubuntu' }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            set -e
+            echo "${{ secrets.GHCR_READ_TOKEN || secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+            cd /opt/smartbuild
+            docker compose -f docker-compose.prod.yml pull ai-engine
+            docker compose -f docker-compose.prod.yml up -d ai-engine
+            docker image prune -f
+            echo "✅ SmartBuild AI Engine deployed with latest code & models!"
