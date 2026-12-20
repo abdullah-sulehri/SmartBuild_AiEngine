@@ -44,6 +44,7 @@ import pipeline_preprocessing as pp
 load_dotenv()
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
+logging.getLogger("prophet.plot").setLevel(logging.CRITICAL)
 logger = logging.getLogger(__name__)
 
 RETRAIN_SECRET = os.environ.get("AI_ENGINE_RETRAIN_SECRET", "")

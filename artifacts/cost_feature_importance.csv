@@ -1,51 +1,51 @@
 feature,importance
-cat_low__truck_type_10-wheeler,0.4284109
-num__distance_km,0.35085556
-cat_low__truck_type_6-wheeler,0.1691091
-cat_low__destination_city_Rawalpindi,0.021544803
-cat_low__destination_city_Kasur,0.0038826047
-cat_low__destination_city_Sukkur,0.0029120944
-cat_low__destination_city_Lahore,0.001916372
-cat_low__material_Wall Putty,0.001490094
-cat_low__destination_city_Dera Ghazi Khan,0.0013372891
-cat_low__destination_city_Gujranwala,0.0012102444
-cat_low__material_Plywood,0.0010825124
-cat_low__material_Circuit Breakers,0.000993802
-cat_low__material_Gypsum Board,0.0009559346
-cat_low__material_Roofing Sheets,0.00092933583
-cat_low__material_Gravel,0.0007668159
-cat_low__material_Wires,0.0007447361
-cat_low__material_Bricks,0.00071233575
-cat_low__material_Pipes,0.00068651285
-cat_low__material_Lime,0.0006742938
-cat_low__material_Wood,0.00067055516
-cat_low__material_Concrete Blocks,0.00066630536
-cat_low__material_Sanitary Fittings,0.0006437338
-cat_low__material_Aggregate,0.00058586337
-cat_low__material_Sand,0.00057718245
-num__quantity,0.00056700886
-cat_low__material_Tiles,0.00051650475
-cat_low__material_Aluminum Profiles,0.0005135656
-cat_low__material_Steel,0.0005123188
-cat_low__material_Electrical Switches,0.0005071311
-cat_low__material_Cement,0.00042492515
-cat_low__material_Glass,0.00039438266
-cat_low__material_Marble,0.00037667478
-cat_low__material_Paint,0.00035865002
-cat_low__destination_city_Peshawar,0.00033930887
-cat_low__destination_city_Karachi,0.0003293949
-cat_low__destination_city_Quetta,0.00031314886
-cat_low__material_Granite,0.00029561407
-cat_low__destination_city_Islamabad,0.00028474952
-cat_low__destination_city_Hyderabad,0.0002468613
-cat_low__truck_type_mini,0.00022105593
-cat_high__supplier_id,0.00017686827
-cat_low__destination_city_Bahawalpur,5.611804e-05
-cat_low__destination_city_Sahiwal,5.231351e-05
-cat_low__destination_city_Multan,5.1638086e-05
-cat_low__destination_city_Sargodha,3.4674154e-05
-cat_low__destination_city_Okara,1.7427581e-05
-cat_low__destination_city_Faisalabad,1.6852218e-05
-cat_low__destination_city_Gujrat,1.6280042e-05
-cat_low__destination_city_Sialkot,1.4174701e-05
-cat_low__destination_city_Sheikhupura,3.3334004e-06
+cat_low__truck_type_10-wheeler,0.4353185
+num__distance_km,0.34282055
+cat_low__truck_type_6-wheeler,0.16264004
+cat_low__destination_city_Rawalpindi,0.027387124
+cat_low__destination_city_Kasur,0.0049031717
+cat_low__destination_city_Sukkur,0.0031570003
+cat_low__destination_city_Dera Ghazi Khan,0.0026930857
+cat_low__destination_city_Lahore,0.0018745925
+cat_low__material_Wall Putty,0.0011519423
+cat_low__material_Plywood,0.0010538854
+cat_low__material_Circuit Breakers,0.0009267804
+cat_low__destination_city_Gujranwala,0.00091436005
+cat_low__material_Sanitary Fittings,0.0008596733
+cat_low__material_Gypsum Board,0.0008107535
+cat_low__material_Bricks,0.00078954094
+cat_low__material_Concrete Blocks,0.0007824577
+cat_low__material_Wires,0.00071031624
+cat_low__material_Lime,0.0006939078
+cat_low__material_Wood,0.00064227736
+cat_low__material_Roofing Sheets,0.0006394808
+cat_low__material_Electrical Switches,0.0005840261
+cat_low__material_Pipes,0.0005746583
+num__quantity,0.00056257524
+cat_low__material_Aggregate,0.0005395989
+cat_low__material_Steel,0.0005230049
+cat_low__material_Aluminum Profiles,0.00051922246
+cat_low__material_Cement,0.0005055974
+cat_low__material_Tiles,0.000504281
+cat_low__material_Paint,0.0004878612
+cat_low__material_Gravel,0.0004637911
+cat_low__destination_city_Peshawar,0.00043107304
+cat_low__destination_city_Quetta,0.00037566893
+cat_low__material_Sand,0.00037068495
+cat_low__destination_city_Islamabad,0.00036990945
+cat_low__material_Marble,0.000352149
+cat_low__material_Granite,0.00032935175
+cat_low__material_Glass,0.00032889852
+cat_low__destination_city_Gujrat,0.0002854686
+cat_low__destination_city_Karachi,0.00026887527
+cat_low__destination_city_Hyderabad,0.00024811065
+cat_low__truck_type_mini,0.00021021452
+cat_high__supplier_id,0.00018536168
+cat_low__destination_city_Bahawalpur,5.3997395e-05
+cat_low__destination_city_Multan,5.1126637e-05
+cat_low__destination_city_Sahiwal,3.4498564e-05
+cat_low__destination_city_Sargodha,3.0629868e-05
+cat_low__destination_city_Okara,2.0395748e-05
+cat_low__destination_city_Sialkot,1.9492954e-05
+cat_low__destination_city_Sheikhupura,0.0
+cat_low__destination_city_Faisalabad,0.0
